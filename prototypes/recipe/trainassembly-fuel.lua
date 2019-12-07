@@ -18,7 +18,7 @@ end
 for fuelOrder, fuelIngredient in pairs{
   {"wood"        , 100},
   {"coal"        , 50 },
-  {"solid-fuel"  , 50 },
+  {"solid-fuel"  , 20 },
   {"rocket-fuel" , 10 },
   {"nuclear-fuel", 1  },
 } do
@@ -40,9 +40,12 @@ for fuelOrder, fuelIngredient in pairs{
         energy_required = 5,
         ingredients =
         {
-          util.table.deepcopy(fuelIngredient),
+          {name = fuelIngredient[1], amount = ((fuelIngredient[2] > 1) and (fuelIngredient[2]) or 1)},
         },
-        result = "trainassembly-recipefuel",
+        results =
+        {
+          {name = "trainassembly-recipefuel", amount = ((fuelIngredient[2] < 1) and (1/fuelIngredient[2]) or 1)},
+        },
       },
       expensive = nil, -- same as normal
 
