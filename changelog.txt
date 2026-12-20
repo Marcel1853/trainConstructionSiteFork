@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.5.9
+Date: 20. 12. 2026
+  Bugfixes:
+    - Fixed parallel Trainbuilders blocking each other: a finished train waiting on a neighbouring track (up to about 10 tiles away) stopped the next train from being built, even though all parts were ready. Only trains on the Trainbuilder's own track are checked now.
+    - Fixed a Trainbuilder getting stuck forever when its finished, waiting train lost a wagon or locomotive (mined or destroyed). The missing part is now built again before the train is sent to the depot.
+---------------------------------------------------------------------------------------------------
 Version: 0.5.8
 Date: 20. 09. 2026
   Features:

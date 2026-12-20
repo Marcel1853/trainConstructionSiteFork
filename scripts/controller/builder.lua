@@ -55,6 +55,15 @@ end
 --------------------------------------------------------------------------------
 -- Behaviour functions
 --------------------------------------------------------------------------------
+-- Stehen noch alle gebauten Wagen des Zugs im Trainbuilder?
+function Traincontroller.Builder:isTrainComplete(trainBuilderIndex)
+  for _, builderLocation in pairs(Trainassembly:getTrainBuilder(trainBuilderIndex) or {}) do
+    local createdEntity = Trainassembly:getCreatedEntity(builderLocation["surfaceIndex"], builderLocation["position"])
+    if not (createdEntity and createdEntity.valid) then return false end
+  end
+  return true
+end
+
 function Traincontroller.Builder:updateController(surfaceIndex, position)
   -- This function will check the update for a single controller
   --game.print("Updating controller @ ["..surfaceIndex..", "..position.x..", "..position.y.."]")
@@ -73,6 +82,13 @@ function Traincontroller.Builder:updateController(surfaceIndex, position)
       --game.print("Start building a train of length: "..#Trainassembly:getTrainBuilder(trainBuilderIndex))
       controllerStatus = controllerStates["building"]
     end
+  end
+
+
+  if (controllerStatus == controllerStates["idle"] or controllerStatus == controllerStates["dispatch"]) and
+      not self:isTrainComplete(trainBuilderIndex) then
+    -- the waiting train lost a wagon (mined, destroyed): build the missing part again
+    controllerStatus = controllerStates["building"]
   end
 
 

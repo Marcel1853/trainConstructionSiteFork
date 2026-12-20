@@ -64,11 +64,19 @@ function Traincontroller.Builder:builderRailIsClear(trainBuilder)
 
   if not minX then return false end
 
-  local margin = 10
+  -- Längs zum Gleis weit suchen (abfahrender Zug), quer nur das eigene Gleis: sonst blockiert
+  -- ein wartender Zug auf dem Nachbargleis (ab 6 Felder Abstand) den Bau.
+  local machineEntity = Trainassembly:getMachineEntity(firstLocation["surfaceIndex"], firstLocation["position"])
+  if not (machineEntity and machineEntity.valid) then return false end
+  local direction = Trainassembly:getMachineDirection(machineEntity)
+  local isHorizontal = direction == defines.direction.east or direction == defines.direction.west
+  local marginAlong, marginAcross = 10, 2
+  local marginX = isHorizontal and marginAlong or marginAcross
+  local marginY = isHorizontal and marginAcross or marginAlong
   local nearbyEntities = surface.find_entities_filtered {
     area = {
-      { minX - margin, minY - margin },
-      { maxX + margin, maxY + margin },
+      { minX - marginX, minY - marginY },
+      { maxX + marginX, maxY + marginY },
     },
   }
   for _, entity in pairs(nearbyEntities) do
