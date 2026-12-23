@@ -97,7 +97,7 @@ function Traincontroller.Gui:updateGuiInfo(playerIndex)
     sprite  = string.format("item/%s", Traincontroller:getControllerItemName()),
     enabled = false,
   }
-  for trainAssemblerIndex,trainAssemblerLocation in trainBuilderIterator(trainBuilder) do
+  for trainAssemblerIndex,trainAssemblerLocation in trainBuilderIterator(trainBuilder or {}) do -- nil: controller waits for its Trainbuilder
     local trainAssembler = Trainassembly:getMachineEntity(trainAssemblerLocation.surfaceIndex, trainAssemblerLocation.position)
     if trainAssembler and trainAssembler.valid then
       local flow = configurationElement.add{
@@ -209,12 +209,27 @@ end
 
 
 
+-- Schließt die Fenster aller Spieler, die diesen Controller offen haben.
+function Traincontroller.Gui:closeGuisOf(controllerEntity)
+  for _, player in pairs(game.players) do
+    if self:getOpenedControllerEntity(player.index) == controllerEntity then
+      if player.opened and player.opened.valid and player.opened.object_name == "LuaGuiElement" then
+        self:onCloseEntity(player.opened, player.index)
+      else
+        self:setOpenedControllerEntity(player.index, nil)
+      end
+    end
+  end
+end
+
+
+
 function Traincontroller.Gui:updateOpenedGuis(updatedControllerEntity, upgradeDepots)
 
   for _,player in pairs(game.connected_players) do -- no need to check all players
     local openedEntity = self:getOpenedControllerEntity(player.index)
     if openedEntity then
-      if openedEntity.valid and openedEntity.health > 0 then
+      if openedEntity.valid then
         if openedEntity == updatedControllerEntity then
           self:updateGuiInfo(player.index)
         end

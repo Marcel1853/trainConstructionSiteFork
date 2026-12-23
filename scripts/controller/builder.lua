@@ -48,22 +48,17 @@ function Traincontroller.Builder:initGlobalData()
 end
 
 function Traincontroller.Builder:getControllerStatus(trainController)
+  -- nil, wenn der Controller gerade nicht aktiv ist (wartet auf seinen Trainbuilder)
+  if not (trainController and trainController.valid) then return nil end
   local position = trainController.position
-  return storage.TC_data["trainControllers"][trainController.surface.index][position.y][position.x]["controllerStatus"]
+  local surfaceData = storage.TC_data["trainControllers"][trainController.surface.index]
+  local row = surfaceData and surfaceData[position.y]
+  return row and row[position.x] and row[position.x]["controllerStatus"]
 end
 
 --------------------------------------------------------------------------------
 -- Behaviour functions
 --------------------------------------------------------------------------------
--- Stehen noch alle gebauten Wagen des Zugs im Trainbuilder?
-function Traincontroller.Builder:isTrainComplete(trainBuilderIndex)
-  for _, builderLocation in pairs(Trainassembly:getTrainBuilder(trainBuilderIndex) or {}) do
-    local createdEntity = Trainassembly:getCreatedEntity(builderLocation["surfaceIndex"], builderLocation["position"])
-    if not (createdEntity and createdEntity.valid) then return false end
-  end
-  return true
-end
-
 function Traincontroller.Builder:updateController(surfaceIndex, position)
   -- This function will check the update for a single controller
   --game.print("Updating controller @ ["..surfaceIndex..", "..position.x..", "..position.y.."]")
@@ -73,12 +68,16 @@ function Traincontroller.Builder:updateController(surfaceIndex, position)
   local oldControllerStatus = controllerStatus
   local controllerEntity    = controllerData["entity"]
   local trainBuilderIndex   = controllerData["trainBuilderIndex"]
+  local trainParts          = controllerData["trainParts"] -- Wagen des Zugs, siehe composition.lua
 
 
   if controllerStatus == controllerStates["dispatching"] then
     -- controller is waiting till previous train clears the train block
-    if self:canBuildNextTrain(trainBuilderIndex, controllerEntity) then
+    local nextTrainParts = self:chooseTrainParts(trainBuilderIndex)
+    if nextTrainParts and self:canBuildNextTrain(trainBuilderIndex, controllerEntity, nextTrainParts) then
       -- if we can build a new train, we move on to the next step
+      trainParts = nextTrainParts
+      controllerData["trainParts"] = trainParts
       --game.print("Start building a train of length: "..#Trainassembly:getTrainBuilder(trainBuilderIndex))
       controllerStatus = controllerStates["building"]
     end
@@ -86,15 +85,32 @@ function Traincontroller.Builder:updateController(surfaceIndex, position)
 
 
   if (controllerStatus == controllerStates["idle"] or controllerStatus == controllerStates["dispatch"]) and
-      not self:isTrainComplete(trainBuilderIndex) then
+      not self:isTrainComplete(trainBuilderIndex, trainParts) then
     -- the waiting train lost a wagon (mined, destroyed): build the missing part again
     controllerStatus = controllerStates["building"]
   end
 
 
   if controllerStatus == controllerStates["building"] then
+    -- a wagon switched on/off by the circuit network while building (see composition.lua)
+    local nextTrainParts = self:chooseTrainParts(trainBuilderIndex)
+    if not self:hasCreatedParts(trainBuilderIndex) then
+      if nextTrainParts then
+        trainParts = nextTrainParts
+        controllerData["trainParts"] = trainParts
+      else
+        controllerStatus = controllerStates["dispatching"] -- can't be built like this, wait
+      end
+    elseif nextTrainParts and self:coversCreatedParts(trainBuilderIndex, nextTrainParts) then
+      trainParts = nextTrainParts
+      controllerData["trainParts"] = trainParts
+    end
+  end
+
+
+  if controllerStatus == controllerStates["building"] then
     -- controller is waiting on resources, building each component
-    if self:buildNextTrain(trainBuilderIndex) then
+    if self:buildNextTrain(trainBuilderIndex, trainParts) then
       -- if the whole train is build, we can send it away
       --game.print("Finished building a train of length: "..#Trainassembly:getTrainBuilder(trainBuilderIndex))
       controllerStatus = controllerStates["idle"]
@@ -114,7 +130,7 @@ function Traincontroller.Builder:updateController(surfaceIndex, position)
 
   if controllerStatus == controllerStates["dispatch"] then
     -- assembling the train components together and let the train drive off
-    if self:assembleNextTrain(trainBuilderIndex, controllerEntity.backer_name) then
+    if self:assembleNextTrain(trainBuilderIndex, controllerEntity.backer_name, trainParts) then
       -- update all traincontrollers with this name
       local trainControllers = Traincontroller:getAllTrainControllers(controllerEntity.surface.index,
         controllerEntity.backer_name)

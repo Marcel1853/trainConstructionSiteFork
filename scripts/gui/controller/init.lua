@@ -228,7 +228,10 @@ function Traincontroller.Gui:getOpenedControllerStatusString(playerIndex)
     -- assembling the train components together and let the train drive off
     return {"gui-traincontroller.controller-status-ready-to-dispatch"}
 
-  else return "undefined status" end
+  else
+    -- not active: the controller waits until its Trainbuilder fits again
+    return {"gui-traincontroller.controller-status-waiting-for-builder"}
+  end
 end
 
 

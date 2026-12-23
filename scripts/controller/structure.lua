@@ -221,8 +221,10 @@ function Traincontroller:deleteController(controllerEntity)
     end
   end
 
-  -- Update the UI
-  controllerEntity.health = 0 -- set health to 0, otherwise it's not working
+  -- Update the UI: close the windows of this controller, it is not active anymore.
+  -- Früher wurden dafür die Lebenspunkte auf 0 gesetzt; ein Controller, der danach wartet
+  -- und wieder aktiv wird, lebte so mit 0 Lebenspunkten weiter (Absturz beim Umbenennen).
+  self.Gui:closeGuisOf(controllerEntity)
   self.Gui:updateOpenedGuis(controllerEntity)
 end
 

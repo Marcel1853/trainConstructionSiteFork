@@ -35,6 +35,7 @@ function Traincontroller.Gui:initClickHandlers()
   local tabButtonHandler = function(clickedTabButton, playerIndex)
 
     -- Get the flow with all the buttons
+    if not (clickedTabButton and clickedTabButton.valid) then return end -- window already closed
     if clickedTabButton.type ~= "button" then return end -- clicked on content
     local tabButtonFlow = clickedTabButton.parent
 

@@ -7,7 +7,7 @@ local trainRecipe = require("compat.train_recipe")
 --------------------------------------------------------------------------------
 -- Getter functions to extract data from the data structure
 --------------------------------------------------------------------------------
-function Traincontroller.Builder:getBuildTrain(trainBuilderIndex)
+function Traincontroller.Builder:getBuildTrain(trainBuilderIndex, trainParts)
   -- this function returns the build train, or nil if none found
   local trainBuilder = Trainassembly:getTrainBuilder(trainBuilderIndex)
   if not trainBuilder then return nil end
@@ -15,8 +15,15 @@ function Traincontroller.Builder:getBuildTrain(trainBuilderIndex)
   -- STEP 1: Connect all the wagons together
   --         The whole train is already connected, so no need to do this manual
 
-  -- STEP 2: Find one entity that is part of this train
-  local machineLocation = trainBuilder[1] -- we know this one is always used (train with length 1)
+  -- STEP 2: Find one entity that is part of this train (wagons switched off are not part of it)
+  local machineLocation
+  local partCount = 0
+  for builderKey, builderLocation in pairs(trainBuilder) do
+    if type(builderKey) == "number" and self:usesPart(trainParts, builderKey) then
+      machineLocation = machineLocation or builderLocation
+      partCount = partCount + 1
+    end
+  end
   if not machineLocation then return nil end
 
   local trainEntity = Trainassembly:getCreatedEntity(machineLocation.surfaceIndex, machineLocation.position)
@@ -27,7 +34,7 @@ function Traincontroller.Builder:getBuildTrain(trainBuilderIndex)
   if not (train and train.valid) then return nil end
 
   -- STEP 4: Before returning this train, make sure this is the whole train! (becose of step 1)
-  if not (#train.carriages == #trainBuilder) then
+  if not (#train.carriages == partCount) then
     game.print { "traincontroller-message.trainNotComplete",
       --[[1]] { "item-name.traincontroller", { "item-name.trainassembly" } },
     }
@@ -88,7 +95,7 @@ function Traincontroller.Builder:builderRailIsClear(trainBuilder)
   return true
 end
 
-function Traincontroller.Builder:canBuildNextTrain(trainBuilderIndex, trainBuilderController)
+function Traincontroller.Builder:canBuildNextTrain(trainBuilderIndex, trainBuilderController, trainParts)
   -- We need to check for each builder if it can place a train there
   local trainBuilder = Trainassembly:getTrainBuilder(trainBuilderIndex)
   if not trainBuilder then return false end
@@ -114,7 +121,8 @@ function Traincontroller.Builder:canBuildNextTrain(trainBuilderIndex, trainBuild
   --game.print("signal was green!")
 
   -- STEP 3: Check if each building can place the train
-  for _, builderLocation in pairs(trainBuilder) do
+  for builderKey, builderLocation in pairs(trainBuilder) do
+    if not self:usesPart(trainParts, builderKey) then goto nextLocation end
     local machineEntity = Trainassembly:getMachineEntity(builderLocation["surfaceIndex"], builderLocation["position"])
     if machineEntity and machineEntity.valid then
       local machineRecipe = machineEntity.get_recipe()
@@ -138,20 +146,22 @@ function Traincontroller.Builder:canBuildNextTrain(trainBuilderIndex, trainBuild
     else -- This should never have an invalid machineEntity...
       return false
     end
+    ::nextLocation::
   end
 
   return true -- if we can build everywhere, we return true eventualy
 end
 
-function Traincontroller.Builder:buildNextTrain(trainBuilderIndex)
+function Traincontroller.Builder:buildNextTrain(trainBuilderIndex, trainParts)
   -- We know we can build a train, so we start building it now
   -- We need to check for each builder if it can place a train there
   local trainBuilder = Trainassembly:getTrainBuilder(trainBuilderIndex)
   if not trainBuilder then return false end
 
   local finishTrainBuild = true -- track if the train is fully build
-  for _, builderLocation in pairs(trainBuilder) do
-    -- iterate over each building
+  for builderKey, builderLocation in pairs(trainBuilder) do
+    -- iterate over each building of this train (wagons switched off are skipped)
+    if not self:usesPart(trainParts, builderKey) then goto nextLocation end
     local machineEntity = Trainassembly:getMachineEntity(builderLocation["surfaceIndex"], builderLocation["position"])
     if machineEntity and machineEntity.valid then
       -- get the building entity out of the name
@@ -266,6 +276,7 @@ function Traincontroller.Builder:buildNextTrain(trainBuilderIndex)
         finishTrainBuild = false -- invalid result fluid, should never happen
       end
     end
+    ::nextLocation::
   end
 
   return finishTrainBuild
@@ -282,11 +293,11 @@ function Traincontroller.Builder:depotIsRequestingTrain(controllerEntity)
   return depotTrainCount < depotRequestCount
 end
 
-function Traincontroller.Builder:assembleNextTrain(trainBuilderIndex, depotName)
+function Traincontroller.Builder:assembleNextTrain(trainBuilderIndex, depotName, trainParts)
   -- The whole train is assembled, so now we can send it away
 
   -- STEP 1: Get the train that is created (not the individual carriages)
-  local train = self:getBuildTrain(trainBuilderIndex)
+  local train = self:getBuildTrain(trainBuilderIndex, trainParts)
   if not train then return false end
 
   -- STEP 2: Set the schedule for this train

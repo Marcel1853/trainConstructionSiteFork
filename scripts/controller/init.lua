@@ -11,6 +11,7 @@ require("scripts.controller.placement")
 require("scripts.controller.pending")
 require("scripts.controller.events")
 require("scripts.controller.builder")
+require("scripts.controller.composition")
 require("scripts.controller.build-train")
 require("scripts.gui.controller.init")
 

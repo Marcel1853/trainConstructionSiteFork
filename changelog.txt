@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.5.10
+Date: 23. 12. 2026
+  Features:
+    - Wagons of a Trainbuilder can be switched off with the circuit network (enable/disable condition of the Trainbuilder). The next train is then built without them, so one Trainbuilder can build for example a 1-1 and a 1-2 train. The wagons still switched on must form one piece without gaps, and a locomotive must be among them; otherwise the Trainbuilder waits. A change while a train is being built is used as long as it still fits the parts already built.
+  Bugfixes:
+    - Fixed a crash when choosing a depot name in a Trainbuilder controller that had been moved to the waiting list before (for example when robots built a blueprint and placed the controller before the last wagon). Such controllers were left with 0 health.
+    - Fixed a crash when opening a controller that waits for its Trainbuilder (for example placed by robots before the Trainbuilder was complete).
+    - Controllers in existing saves get their full health back.
+  Changes:
+    - A controller that waits for its Trainbuilder now shows "Waiting for a matching Trainbuilder" as its status.
+---------------------------------------------------------------------------------------------------
 Version: 0.5.9
 Date: 20. 12. 2026
   Bugfixes:
