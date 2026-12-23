@@ -1,0 +1,9 @@
+{
+  "name": "tcs-selftest",
+  "version": "0.0.1",
+  "title": "Train Construction Site Fork – Selbsttest",
+  "author": "Marcel171297",
+  "factorio_version": "2.1",
+  "description": "Nur für Tests: baut Szenarien per Skript und prüft Daten und Verhalten.",
+  "dependencies": ["base >= 2.1", "trainConstructionSiteFork"]
+}

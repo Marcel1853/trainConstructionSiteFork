@@ -1,0 +1,9 @@
+{
+  "name": "tcs-migrationtest",
+  "version": "0.0.1",
+  "title": "Train Construction Site Fork – Migrationstest",
+  "author": "Marcel171297",
+  "factorio_version": "2.1",
+  "description": "Nur für Tests: erzeugt mit der alten Version kaputte Builder-Daten und prüft die Migration.",
+  "dependencies": ["base >= 2.1", "trainConstructionSiteFork"]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "tcs-loadtest",
+  "version": "0.0.1",
+  "title": "Train Construction Site Fork – Lasttest",
+  "author": "Marcel171297",
+  "factorio_version": "2.1",
+  "description": "Nur für Tests: baut viele Trainbuilder, um UPS zu messen.",
+  "dependencies": ["base >= 2.1", "trainConstructionSiteFork"]
+}

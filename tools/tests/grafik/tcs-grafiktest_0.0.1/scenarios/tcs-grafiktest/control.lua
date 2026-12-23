@@ -1,0 +1,1 @@
+-- leeres Szenario: die Arbeit macht der Testmod (control.lua des Mods)

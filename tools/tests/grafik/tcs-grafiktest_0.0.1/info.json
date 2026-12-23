@@ -1,0 +1,9 @@
+{
+  "name": "tcs-grafiktest",
+  "version": "0.0.1",
+  "title": "Train Construction Site Fork – grafischer Test",
+  "author": "Marcel171297",
+  "factorio_version": "2.1",
+  "description": "Nur für Tests: baut Controller und Trainbuilder mit echtem Spieler auf, klickt im Fenster und macht Bilder.",
+  "dependencies": ["base >= 2.1", "trainConstructionSiteFork"]
+}

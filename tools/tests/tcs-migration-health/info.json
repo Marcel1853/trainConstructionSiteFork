@@ -1,0 +1,9 @@
+{
+  "name": "tcs-migration-health",
+  "version": "0.0.1",
+  "title": "Train Construction Site Fork – Migrationstest Lebenspunkte",
+  "author": "Marcel171297",
+  "factorio_version": "2.1",
+  "description": "Nur für Tests: erzeugt mit 0.5.9 einen Controller mit 0 Lebenspunkten und prüft die Migration.",
+  "dependencies": ["base >= 2.1", "trainConstructionSiteFork"]
+}
